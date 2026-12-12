@@ -2,7 +2,7 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as SecureStore from 'expo-secure-store';
-import { Alert } from 'react-native';
+import { Alert, Platform } from 'react-native';
 import { sendDiary } from '../../../api';
 import { PaperDiary } from '../../components/PaperDiary';
 import { VoiceRecorder } from '../../components/VoiceRecorder';
@@ -27,6 +27,7 @@ export default function Diary() {
 
   useEffect(() => {
     if (!mother || page !== 'write') return;
+    if (Platform.OS === 'web') { setDraftStatus('temporary'); return; }
     let active = true;
     SecureStore.getItemAsync(draftKey).then(value => {
       if (active) { setDraft(value || ''); setDraftStatus(value ? 'saved' : 'ready'); }
@@ -34,8 +35,16 @@ export default function Diary() {
     return () => { active = false; };
   }, [draftKey, mother?.id, page]);
 
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !draft.trim() || submitted) return;
+    const warn = event => { event.preventDefault(); event.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [draft, submitted]);
+
   function changeDraft(value) {
     setDraft(value);
+    if (Platform.OS === 'web') { setDraftStatus('temporary'); return; }
     const current = ++revision.current;
     setDraftStatus('saving');
     writes.current = writes.current.catch(() => {}).then(() => SecureStore.setItemAsync(draftKey, value));
@@ -44,6 +53,7 @@ export default function Diary() {
   }
 
   async function closeDiary() {
+    if (Platform.OS === 'web' && draft.trim() && !window.confirm('Your unsent draft will be lost. Leave this page?')) return;
     if (draftStatus === 'error') {
       Alert.alert('Draft not saved', 'Your draft could not be saved on this device. Keep writing or leave without saving.', [
         { text: 'Keep writing', style: 'cancel' },
@@ -68,7 +78,7 @@ export default function Diary() {
     try {
       const response = await sendDiary(mother.id, draft.trim());
       await writes.current.catch(() => {});
-      await SecureStore.deleteItemAsync(draftKey).catch(() => {});
+      if (Platform.OS !== 'web') await SecureStore.deleteItemAsync(draftKey).catch(() => {});
       setDraft('');
       notice(response);
       if (response.screen === 'emergency') {

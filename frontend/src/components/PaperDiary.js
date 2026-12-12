@@ -126,7 +126,7 @@ export function PaperDiary({ value, onChange, busy, onSave, onBack, error, safet
       <View style={styles.footer}>
         {error ? <Message>{t('common.networkError')}</Message> : null}
         {draftStatus === 'error' ? <Text style={styles.draftError}>Could not save your draft on this device. Keep this screen open and try editing again.</Text> : null}
-        {value.trim() && draftStatus !== 'error' ? <Text style={[styles.noteHint, { color: sheet.aside }]} accessibilityLiveRegion="polite">{draftStatus === 'saving' ? 'Saving draft…' : draftStatus === 'saved' ? 'Draft saved on this device' : ''}</Text> : null}
+        {value.trim() && draftStatus !== 'error' ? <Text style={[styles.noteHint, { color: sheet.aside }]} accessibilityLiveRegion="polite">{draftStatus === 'saving' ? 'Saving draft…' : draftStatus === 'saved' ? 'Draft saved on this device' : draftStatus === 'temporary' ? 'Unsent notes are not saved in this browser.' : ''}</Text> : null}
         {!value.trim() ? <Text style={[styles.noteHint, { color: sheet.aside }]}>{t('moments.emptyNote')}</Text> : null}
         <Action label={busy ? t('moments.sendingNote') : t('diary.send')} onPress={onSave} disabled={!value.trim() || editorLocked} busy={busy} />
       </View>
