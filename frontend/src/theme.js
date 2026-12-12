@@ -2,7 +2,7 @@
 // Every colour, font and size in the app comes from this file.
 import { DMSans_400Regular, DMSans_600SemiBold } from '@expo-google-fonts/dm-sans';
 import { Fraunces_500Medium } from '@expo-google-fonts/fraunces';
-import { Text } from 'react-native';
+import { Platform, Text } from 'react-native';
 
 export const theme = {
   ground: '#F8F4F0',
@@ -61,6 +61,6 @@ export function applyDefaultFont() {
     const flat = Array.isArray(style) ? Object.assign({}, ...style.flat(3).filter(Boolean)) : style || {};
     if (flat.fontFamily) return element; // it chose its own font
     const family = flat.fontWeight === '700' || flat.fontWeight === 'bold' || flat.fontWeight === '600' ? fonts.bold : fonts.body;
-    return { ...element, props: { ...element.props, style: [{ fontFamily: family }, style] } };
+    return { ...element, props: { ...element.props, style: Platform.OS === 'web' ? { fontFamily: family, ...flat } : [{ fontFamily: family }, style] } };
   };
 }

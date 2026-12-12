@@ -8,8 +8,8 @@ import { Animated, AppState, Image, Platform, StyleSheet } from 'react-native';
 
 // the files, in one place (intro_light.mp4 is a smaller copy of the intro, if you want a faster start)
 export const FILES = {
-  intro: { video: require('../../assets/intro.mp4'), poster: require('../../assets/intro_poster.jpg') },
-  story: { video: require('../../assets/story.mp4'), poster: require('../../assets/story_poster.jpg') },
+  intro: { video: require('../../assets/moments/journal-portrait.mp4'), poster: require('../../assets/moments/journal-poster.png') },
+  story: { video: require('../../assets/moments/journal-portrait.mp4'), poster: require('../../assets/moments/journal-poster.png') },
 };
 
 // Download or unpack the posters and videos now, so they are ready when a screen needs them.

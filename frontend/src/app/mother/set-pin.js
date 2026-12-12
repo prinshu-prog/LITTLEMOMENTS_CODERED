@@ -2,7 +2,7 @@
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Animated, Text } from 'react-native';
+import { Animated, Platform, Text } from 'react-native';
 
 import { Heading, Page, PinBoxes, resetTo, type, useReduceMotion } from '../../components/auth';
 import { PlumButton } from '../../components/Screen';
@@ -31,6 +31,10 @@ export default function SetPin() {
 
   // "Continue": first press keeps the PIN and asks again, second press checks both match and saves
   const next = async () => {
+    if (Platform.OS === 'web') {
+      router.replace('/mother/home');
+      return;
+    }
     if (value.length < 4 || busy) return;
     if (first === null) {
       setFirst(value);
@@ -61,10 +65,10 @@ export default function SetPin() {
   return (
     <Page back={false}>
       <Heading
-        title={first === null ? 'Choose a 4-digit PIN' : 'Enter it once more'}
-        sub="This PIN locks your diary on this phone. It is not sent anywhere, so please remember it."
+        title={Platform.OS === 'web' ? 'Continue in your browser' : first === null ? 'Choose a 4-digit PIN' : 'Enter it once more'}
+        sub={Platform.OS === 'web' ? 'This browser demo does not use a PIN. Your session ends when you refresh or close this page. Use fictional information only.' : 'This PIN locks your diary on this phone. It is not sent anywhere, so please remember it.'}
       />
-      <Animated.View style={{ marginTop: 28 }}>
+      {Platform.OS !== 'web' && <Animated.View style={{ marginTop: 28 }}>
         <PinBoxes
           key={first === null ? 'one' : 'two'}
           value={value}
@@ -73,11 +77,11 @@ export default function SetPin() {
           shake={shake}
           label={first === null ? 'Choose a PIN' : 'Enter the PIN again'}
         />
-      </Animated.View>
+      </Animated.View>}
       <Text accessibilityLiveRegion="polite" style={[type.sub, { color: theme.primary, fontFamily: 'DMSans_600SemiBold', marginTop: 16, minHeight: 22 }]}>
         {message}
       </Text>
-      <PlumButton label="Continue" onPress={next} busy={busy} disabled={value.length < 4} />
+      <PlumButton label="Continue" onPress={next} busy={busy} disabled={Platform.OS !== 'web' && value.length < 4} />
     </Page>
   );
 }

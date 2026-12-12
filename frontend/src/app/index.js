@@ -8,7 +8,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Image, Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { AccessibilityInfo, Animated, Image, Modal, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BackgroundVideo } from '../components/videos';
@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
   top: { position: 'absolute', left: sizes.screenPadding, right: sizes.screenPadding },
   logoHold: { alignSelf: 'center', marginBottom: 12 },
   logo: { width: 84, height: 84 },
-  title: { color: '#fff', fontSize: 44, letterSpacing: -0.9, fontFamily: 'Fraunces_500Medium' },
+  title: { color: '#fff', fontSize: Platform.OS === 'web' ? 36 : 44, letterSpacing: -0.9, fontFamily: 'Fraunces_500Medium' },
   tagline: { color: 'rgba(255,255,255,0.85)', fontSize: 18, marginTop: 6, fontFamily: 'DMSans_400Regular' },
   bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: sizes.screenPadding },
   primary: {
